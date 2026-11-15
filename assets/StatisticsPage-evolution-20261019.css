@@ -19,3 +19,8 @@
 .stats-evolution-note{margin:0;padding:0 4px;color:#64748b;font-size:12px;line-height:1.45}
 .stats-evolution-empty{margin:0}
 @media(max-width:520px){.stats-evolution-intro{align-items:stretch}.stats-evolution-count{min-width:62px}.stats-evolution-intro h2{font-size:18px}.stats-evolution-grid{grid-template-columns:1fr}}
+
+.report-read-tracking > summary { cursor: pointer; min-height: 32px; }
+.report-read-tracking ul { list-style: none; margin: 6px 0 12px; padding: 0; }
+.report-read-tracking li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 6px 0; }
+.report-read-tracking li span { color: #64748b; }
