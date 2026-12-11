@@ -5,6 +5,7 @@ const zones=[1,2,3,4,5,6,7,8,9];
 export function normalizeTactics(plan={}){
  const rotations={};for(const r of ROTATIONS){const zone=Number(plan.serveByRotation?.[r]);rotations[r]=zones.includes(zone)?zone:null;}
  return {
+  playerComments:typeof plan.playerComments==='string'?plan.playerComments:'',
   openingServeRotation:ROTATIONS.includes(plan.openingServeRotation)?plan.openingServeRotation:'',
   openingReceiveRotation:ROTATIONS.includes(plan.openingReceiveRotation)?plan.openingReceiveRotation:'',
   opponentDefense:Object.hasOwn(DEFENSES,plan.opponentDefense)?plan.opponentDefense:'',serveByRotation:rotations,
@@ -18,6 +19,10 @@ export function createTacticsComponents(React,jsx,Court){
  const section=(title,description,...body)=>h('section',{className:'gp-editor-section gp-tactics-section'},h('div',{className:'gp-section-title'},h('div',null,h('h2',null,title),description?h('p',null,description):null)),...body);
  const foldSection=(title,status,...body)=>h('details',{className:'gp-editor-section gp-tactics-section gp-fold-section',open:true},
   h('summary',{className:'gp-section-title gp-fold-summary'},h('div',null,h('h2',null,title),h('p',null,status))),...body);
+ function CommentsEditor({plan,onChange}){
+  return section('Comentarios para las jugadoras','Visible para el equipo al publicar el plan.',
+   field('Mensaje al equipo',h('textarea',{rows:4,value:plan.playerComments,maxLength:4000,placeholder:'Qué queremos priorizar, recordatorios o indicaciones para este partido…',onChange:event=>onChange(p=>{p.playerComments=event.target.value})})));
+ }
  function OpeningRotationEditor({plan,onChange}){
   const rotationField=(label,key)=>field(label,h('select',{
    value:plan[key],onChange:event=>{const value=event.target.value;onChange(p=>{p[key]=value});}
@@ -86,10 +91,11 @@ export function createTacticsComponents(React,jsx,Court){
    }},'+ Añadir sacadora'));
  }
  function TacticsView({plan}){const p=normalizeTactics(plan),servers=p.opponentServers.filter(s=>(s.name.trim()||s.dorsal.trim())&&(s.type||s.zone||s.notes.trim()));return h(React.Fragment,null,
+ p.playerComments.trim()?section('Comentarios para las jugadoras','',h('p',{className:'gp-player-comments',style:{whiteSpace:'pre-wrap',overflowWrap:'anywhere',lineHeight:1.6,margin:0}},p.playerComments)):null,
  p.openingServeRotation||p.openingReceiveRotation?section('Rotaciones de salida','',
   h('div',{className:'gp-server-fields'},
    p.openingServeRotation?h('span',null,'En saque · ',h('strong',null,p.openingServeRotation)):null,
    p.openingReceiveRotation?h('span',null,'En recepción · ',h('strong',null,p.openingReceiveRotation)):null)):null,
  p.opponentDefense?section('Defensa rival','',h('strong',{className:'gp-defense-value'},DEFENSES[p.opponentDefense])):null,!plan.hideServeObjectives&&ROTATIONS.some(r=>p.serveByRotation[r])?section('Nuestro saque por rotación rival','La rotación indicada corresponde al rival.',h('div',{className:'gp-rotation-summary'},...ROTATIONS.map(r=>h('span',{key:r},h('b',null,r),p.serveByRotation[r]?`Zona ${p.serveByRotation[r]}`:'Sin definir')))):null,servers.length?section('Saque rival por jugadora','',h('div',{className:'gp-server-list'},...servers.map((s,index)=>h('article',{className:'gp-server-card',key:index},h('strong',null,[s.dorsal?`#${s.dorsal}`:'',s.name].filter(Boolean).join(' · ')),s.type||s.zone?h('p',null,[SERVES[s.type],s.zone?`Destino habitual: Z${s.zone}`:''].filter(Boolean).join(' · ')):null,s.notes.trim()?h('p',{className:'gp-server-notes'},s.notes):null)))):null);}
- return {OpeningRotationEditor,DefenseEditor,RotationEditor,ServersEditor,TacticsView};
+ return {CommentsEditor,OpeningRotationEditor,DefenseEditor,RotationEditor,ServersEditor,TacticsView};
 }

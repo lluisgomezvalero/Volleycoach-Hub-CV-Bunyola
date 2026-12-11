@@ -53,3 +53,12 @@ test('server cards retain their compact summary while editing and can be collaps
  nodes(card).find(n=>n.type==='input'&&n.props.placeholder==='Nombre rival').props.onChange({target:{value:'Ana María'}});
  tree=c.ServersEditor({plan,onChange});assert.equal(nodes(tree).find(n=>n.type==='details'&&n.props.className.includes('gp-server-card')).props.open,true);
 });
+
+test('team comments survive normalization and save/load, retain line breaks and hide when blank',()=>{
+ const message='Prioridad: disfrutar y competir.\nSaque profundo. <script>alert(1)</script>';
+ const plan=load({playerComments:message});assert.equal(load(JSON.parse(JSON.stringify(plan))).playerComments,message);
+ assert.equal(load({}).playerComments,'');assert.equal(load({playerComments:{text:'invalid'}}).playerComments,'');
+ const components=fixture(),view=components.TacticsView({plan}),comment=nodes(view).find(n=>n.props?.className==='gp-player-comments');assert.equal(comment.props.children,message);assert.equal(comment.props.style.whiteSpace,'pre-wrap');
+ assert.ok(!nodes(components.TacticsView({plan:load({playerComments:'  '})})).some(n=>n.props?.className==='gp-player-comments'));
+ let changed=plan;const editor=components.CommentsEditor({plan,onChange:change=>change(changed)});const input=nodes(editor).find(n=>n.type==='textarea');input.props.onChange({target:{value:'Nuevo mensaje'}});assert.equal(changed.playerComments,'Nuevo mensaje');
+});

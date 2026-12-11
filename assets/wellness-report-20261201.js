@@ -1,5 +1,5 @@
-import {individualMinutes} from './individual-minutes-20261015.js?v=runtime-20261210-training-polish';
-import {loadAdditionalPlayerLoads,mergeAdditionalLoads} from './manual-player-rpe-20261022.js?v=runtime-20261210-training-polish';
+import {individualMinutes} from './individual-minutes-20261015.js?v=runtime-20261211-plan-comments';
+import {loadAdditionalPlayerLoads,mergeAdditionalLoads} from './manual-player-rpe-20261022.js?v=runtime-20261211-plan-comments';
 const DAY=86400000;
 export const localDay=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
 const shift=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*DAY).toISOString().slice(0,10);
