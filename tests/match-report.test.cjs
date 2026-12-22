@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 (async()=>{
   const {deriveStats,validateReport,reportExample,resolveNarratives}=await import('../assets/match-report-model-insights-20261012.js');
+  const {createTrainingObjectivesUI}=await import('../assets/match-training-objectives-20261223.js');
   const {explainStats}=await import('../assets/report-feedback-20261004.js');
   const feedback=explainStats(reportExample.totals,true);assert.match(feedback.headline,/49 puntos/);assert.ok(feedback.key_issue);
   const withFeedback=structuredClone(reportExample);withFeedback.players=[{name:'Paula',stats:{serve:{int:10,aces:2,errors:1}},feedback:{positive:'Buen trabajo',next_objective:'Objetivo próximo partido'}}];assert.equal(validateReport(withFeedback).report.players[0].feedback.positive,'Buen trabajo');
@@ -31,7 +32,7 @@ const vm=require('node:vm');
   const db={from(table){const query={select(){return this},eq(){return this},then(fn){return Promise.resolve(fn({data:roster,error:null}))},async maybeSingle(){return{data:current,error:null}},upsert(row,options){assert.equal(options.onConflict,'event_id');upserts++;saved=row;return this},async single(){return{data:{id:'statistics-1',...saved},error:null}}};return query}};
   const React={Fragment:'fragment',useState(initial){const index=cursor++;if(!(index in states))states[index]=initial;return[states[index],v=>states[index]=v]},useEffect(fn){effects.push(fn)}};
   const jsx={jsxs:(type,props)=>({type,props})};
-  const context={React,jsx,db,deriveStats,validateReport,reportExample,resolveNarratives,explainStats,structuredClone,console};vm.createContext(context);
+  const context={React,jsx,db,createTrainingObjectivesUI,ChevronRight:'chevron',deriveStats,validateReport,reportExample,resolveNarratives,explainStats,structuredClone,console};vm.createContext(context);
   let source=fs.readFileSync('assets/match-report-ui-insights-20261012.js','utf8').replace(/^import .*;\n/gm,'').replace(/export function /g,'function ');
   vm.runInContext(source,context);
   function walk(node,predicate){if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of [node.props?.children].flat(Infinity)){const found=walk(child,predicate);if(found)return found}return null}
