@@ -1,0 +1,81 @@
+.cvb-tasks,.cvb-match-actions,.cvb-recover {
+  --cvb-gold:#945d09;
+  --cvb-line:#ece8dd;
+  min-width:0;
+  color:#182336;
+  border:1px solid #e8e4d9;
+  background:#fff;
+  border-radius:17px;
+  box-shadow:0 4px 14px #25375305;
+}
+.cvb-tasks {
+  margin:0 0 12px;
+  padding:12px 14px 3px;
+  background:linear-gradient(155deg,#fffbef 0,#fff 42%);
+}
+.cvb-tasks:has(>h2:only-child),.cvb-tasks>h2:only-child {display:none}
+.cvb-tasks h2 {
+  margin:0 0 4px;
+  color:var(--cvb-gold);
+  font-size:11px;
+  line-height:1.35;
+  letter-spacing:.09em;
+  font-weight:850;
+  text-transform:uppercase;
+}
+.cvb-tasks>.cvb-task+.cvb-task,.cvb-match-line+.cvb-match-line {border-top:1px solid var(--cvb-line)}
+.cvb-tasks .cvb-task,.cvb-match-line .cvb-task,.cvb-recover {
+  display:flex;
+  align-items:center;
+  text-align:left;
+  min-width:0;
+  width:100%;
+  gap:10px;
+  text-decoration:none;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+}
+.cvb-tasks .cvb-task,.cvb-match-line .cvb-task {
+  min-height:48px;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  padding:8px 0;
+}
+.cvb-task-symbol {
+  width:30px;
+  height:30px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  color:var(--cvb-gold);
+  background:#fff5da;
+  border-radius:10px;
+}
+.cvb-task-copy {flex:1;min-width:0}
+.cvb-task-copy strong,.cvb-recover strong {display:block;font-size:14px;line-height:1.3;font-weight:740;color:#1c293c}
+.cvb-task-copy small,.cvb-recover small {display:block;font-size:12px;line-height:1.35;color:#657184;margin-top:1px}
+.cvb-task>svg {flex:none;color:#8490a2}
+.cvb-match-actions {padding:0 12px;margin:10px 0}
+.cvb-match-line {display:flex;align-items:center;gap:12px}
+.cvb-match-line .cvb-task {flex:1}
+.cvb-read-link {
+  display:grid;
+  min-height:44px;
+  place-items:center;
+  color:var(--cvb-gold);
+  font-size:12px;
+  font-weight:750;
+  text-decoration:none;
+  padding-inline:5px;
+}
+.cvb-recover {padding:12px 14px;gap:12px;margin:0 0 12px}
+.cvb-recover svg {color:var(--cvb-gold);flex:none}
+.cvb-task:active .cvb-task-copy strong,.cvb-task:hover .cvb-task-copy strong,.cvb-recover:hover strong {color:var(--cvb-gold)}
+.cvb-task:focus-visible,.cvb-recover:focus-visible,.cvb-read-link:focus-visible {outline:2px solid #aa6700;outline-offset:2px}
+.pro-rpe-panel,.individual-rpe-toggle,.gp-read-panel,.report-read-tracking,.stats-match-row {scroll-margin-top:88px}
+@media(min-width:720px){
+  .cvb-tasks .cvb-task-copy{display:flex;align-items:baseline;gap:10px}
+}

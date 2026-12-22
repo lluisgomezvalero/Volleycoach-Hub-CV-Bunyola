@@ -1,6 +1,6 @@
-import {playerMetrics,playerSeries,playerTrend,metricsForPosition,playerMetricValue,playerMetricDetail} from './player-visual-model-20261013.js?v=runtime-20261211-plan-comments';
-import {r as React,j as jsx,s as db} from './index-NTH10f-r.js?v=runtime-20261211-plan-comments';
-import {deriveStats,validateReport,reportExample,resolveNarratives} from './match-report-model-insights-20261012.js?v=runtime-20261211-plan-comments';
+import {playerMetrics,playerSeries,playerTrend,metricsForPosition,playerMetricValue,playerMetricDetail} from './player-visual-model-20261013.js?v=runtime-20261222-team-tasks';
+import {r as React,j as jsx,s as db} from './index-NTH10f-r.js?v=runtime-20261222-team-tasks';
+import {deriveStats,validateReport,reportExample,resolveNarratives} from './match-report-model-insights-20261012.js?v=runtime-20261222-team-tasks';
 const h=(type,props,...children)=>jsx.jsxs(type,{...props,children:children.length===1?children[0]:children});
 const pct=v=>v==null?'—':`${v.toFixed(1)}%`;
 const names={reception:'Recepción',attack:'Ataque',serve:'Saque',block:'Bloqueo',defense:'Defensa',setting:'Colocación'};
@@ -39,8 +39,8 @@ export function LegacyMatchReportView({item,opponent,staff=false}){
   return h('section',{className:'match-report'},h('header',{className:'report-header'},h('small',null,item.label),h('h2',null,`CV Bunyola ${item.payload.result||'—'} ${opponent}`)),h('div',{className:'report-tabs',role:'tablist','aria-label':'Estadísticas del partido'},...['Resumen','Por sets','Jugadoras',...(staff?['Datos completos']:[])].map(name=>h('button',{type:'button',role:'tab','aria-selected':name===tab,key:name,onClick:()=>setTab(name)},name))),h('div',{className:'report-panel',role:'tabpanel'},tab==='Resumen'?h(React.Fragment,null,h('div',{className:'report-kpis'},h(KPI,{label:'Recepción positiva',value:pct(m.reception_perfect_pct)}),h(KPI,{label:'Eficacia de ataque · registro manual',value:pct(m.attack_efficiency_pct)}),h(KPI,{label:'Saque · aces / errores',value:`${m.aces??'—'} / ${m.serve_errors??'—'}`}),h(KPI,{label:'Puntos propios',value:'Sin datos brutos'})),h('p',null,`Errores rival: ${m.opponent_errors??'Sin dato'}`),h('p',null,'Registro manual anterior. El informe importado añade el resumen, los datos brutos y las conclusiones.')):null,tab==='Por sets'||tab==='Jugadoras'?h('p',null,'Este registro manual no contiene estos datos. Estarán disponibles cuando el entrenador importe un informe.'):null,tab==='Datos completos'&&staff?h('details',null,h('summary',null,'Datos originales del registro manual'),h('pre',null,JSON.stringify(item.record?.payload||{},null,2))):null));
 }
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bcv\b/g,'').replace(/[^a-z0-9]/g,'');
-export function MatchReportImporter({items,team,profile,onClose,onSaved}){
-  const [text,setText]=React.useState(''),[preview,setPreview]=React.useState(null),[errors,setErrors]=React.useState([]),[target,setTarget]=React.useState(''),[saving,setSaving]=React.useState(false),[roster,setRoster]=React.useState(null);
+export function MatchReportImporter({items,team,profile,onClose,onSaved,initialEvent=''}){
+  const [text,setText]=React.useState(''),[preview,setPreview]=React.useState(null),[errors,setErrors]=React.useState([]),[target,setTarget]=React.useState(initialEvent),[saving,setSaving]=React.useState(false),[roster,setRoster]=React.useState(null);
   React.useEffect(()=>{let active=true;db.from('players').select('id,position,profiles:profile_id(full_name,username)').eq('team_id',team.id).eq('active',true).then(({data,error})=>{if(active){if(error)setErrors([error.message]);else setRoster(data||[])}});return()=>{active=false}},[team.id]);
   function validate(){
     const result=validateReport(text),problems=[...result.errors];

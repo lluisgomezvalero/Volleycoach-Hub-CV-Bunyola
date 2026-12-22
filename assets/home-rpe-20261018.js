@@ -6,7 +6,7 @@ export function pendingHomeRpe(events,attendance,rpes,overrides,playerId,opensAt
  return events.filter(e=>e.event_type==='training'&&!/cancel|anulad|eliminad/i.test(e.status||'')&&!submitted.has(e.id)&&!absent.has(e.id)&&(reopened.has(e.id)||(Number.isFinite(opensAt(e))&&now>=opensAt(e)&&now<=closesAt(e)))).sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at))[0]||null;
 }
 export function createHomeRpe(React,{jsx:h,jsxs:hs},db,Link,Icon,Arrow,opensAt,closesAt){
- return function HomeRpe({playerId,teamId}){
+ return function HomeRpe({playerId,teamId,renderTask}){
   const [data,setData]=React.useState(null),[now,setNow]=React.useState(Date.now());
   React.useEffect(()=>{
    if(!playerId||!teamId)return;
@@ -40,6 +40,7 @@ export function createHomeRpe(React,{jsx:h,jsxs:hs},db,Link,Icon,Arrow,opensAt,c
   },[playerId,teamId]);
   const event=data?.playerId===playerId&&data?.teamId===teamId?pendingHomeRpe(data.events,data.attendance,data.rpes,data.overrides,playerId,opensAt,closesAt,now):null;
   if(!event)return null;
+  if(renderTask)return renderTask(event);
   const date=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short'}).format(new Date(event.starts_at));
   return hs(Link,{className:'player-daily-wellness-banner player-home-rpe-banner',to:`/training?event=${encodeURIComponent(event.id)}&mode=session`,children:[h('span',{className:'player-daily-wellness-icon',children:h(Icon,{})}),hs('span',{className:'player-daily-wellness-copy',children:[h('small',{children:'Esfuerzo del entrenamiento'}),h('strong',{children:'Registrar RPE'}),h('span',{children:`${event.title||'Entrenamiento'} · ${date}`})]}),h(Arrow,{})]});
  };

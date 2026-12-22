@@ -3,8 +3,8 @@ export function createMatchReportReads(React,jsx,db){
  const formatDate=new Intl.DateTimeFormat('es-ES',{
   timeZone:'Europe/Madrid',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'
  });
- return function MatchReportReads({record,staff,playerId}){
-  const [open,setOpen]=React.useState(false);
+ return function MatchReportReads({record,staff,playerId,initiallyOpen=false}){
+  const [open,setOpen]=React.useState(!!staff&&initiallyOpen);
   const [state,setState]=React.useState(null);
   const [refresh,setRefresh]=React.useState(0);
   const reportId=record.status==='published'?record.id:null;
@@ -46,7 +46,7 @@ export function createMatchReportReads(React,jsx,db){
   const result=state?.reportId===reportId?state:null;
   const players=result?.players;
   const seen=players?.filter(player=>player.readAt).length;
-  return hs('details',{className:'stats-match-notes report-read-tracking',onToggle:event=>setOpen(event.currentTarget.open),children:[
+  return hs('details',{className:'stats-match-notes report-read-tracking',open,onToggle:event=>setOpen(event.currentTarget.open),children:[
    h('summary',{children:players?`Quién ha visto el informe · ${seen}/${players.length}`:'Quién ha visto el informe'}),
    open?hs('div',{children:[
     !result?h('p',{role:'status',children:'Cargando lecturas…'}):null,

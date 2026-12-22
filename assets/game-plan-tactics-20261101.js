@@ -99,3 +99,45 @@ export function createTacticsComponents(React,jsx,Court){
  p.opponentDefense?section('Defensa rival','',h('strong',{className:'gp-defense-value'},DEFENSES[p.opponentDefense])):null,!plan.hideServeObjectives&&ROTATIONS.some(r=>p.serveByRotation[r])?section('Nuestro saque por rotación rival','La rotación indicada corresponde al rival.',h('div',{className:'gp-rotation-summary'},...ROTATIONS.map(r=>h('span',{key:r},h('b',null,r),p.serveByRotation[r]?`Zona ${p.serveByRotation[r]}`:'Sin definir')))):null,servers.length?section('Saque rival por jugadora','',h('div',{className:'gp-server-list'},...servers.map((s,index)=>h('article',{className:'gp-server-card',key:index},h('strong',null,[s.dorsal?`#${s.dorsal}`:'',s.name].filter(Boolean).join(' · ')),s.type||s.zone?h('p',null,[SERVES[s.type],s.zone?`Destino habitual: Z${s.zone}`:''].filter(Boolean).join(' · ')):null,s.notes.trim()?h('p',{className:'gp-server-notes'},s.notes):null)))):null);}
  return {CommentsEditor,OpeningRotationEditor,DefenseEditor,RotationEditor,ServersEditor,TacticsView};
 }
+
+// Match only a known opponent in the same team. Never use a partial name.
+const rivalKey=event=>String(event?.payload?.opponent_key||event?.payload?.rival_key||'').trim().toLowerCase();
+const rivalName=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ .replace(/\b(club\s+voleibol|cv)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function opponent(event,own){
+ const sides=String(event.title||'').split(/\s+(?:vs\.?|contra)\s+/i).map(rivalName);
+ const name=rivalName(event.payload?.opponent)||(sides.length===2&&sides.includes(own)?sides.find(side=>side!==own):'');
+ return !name||name===own||['rival','por confirmar','rival por confirmar','pendiente','por definir'].includes(name)?'':name;
+}
+export function previousOpponentPlan(current,history,ownName='CV Bunyola',now=Date.now()){
+ if(!current)return null;
+ const own=rivalName(ownName),key=rivalKey(current),name=opponent(current,own);
+ return history.filter(({event,publication})=>{
+  if(!event||!publication?.payload?.plan||publication.status!=='published'||publication.event_id!==event.id)return false;
+  if(current.team_id&&(event.team_id!==current.team_id||publication.team_id!==current.team_id))return false;
+  if(event.id===current.id||!(Date.parse(event.starts_at)<Math.min(Date.parse(current.starts_at),now)))return false;
+  if(/cancel|anulad|eliminad/i.test(event.status||''))return false;
+  const other=rivalKey(event);
+  return key&&other?key===other:!!name&&name===opponent(event,own);
+ }).sort((a,b)=>Date.parse(b.event.starts_at)-Date.parse(a.event.starts_at))[0]||null;
+}
+// Inputs have already passed the plan normalizer. Copy only empty scouting groups.
+export function opponentObservations(current,previous,blank){
+ const patch={},anyServer=list=>list.some(row=>Object.values(row).some(Boolean));
+ const hasServe=plan=>Object.values(plan.servePct).some(value=>Number(value)>0);
+ const receptionChanged=plan=>plan.opponentReceivers.some((row,index)=>{
+  const fallback=blank.opponentReceivers[index];
+  return row.name.trim()||row.level!==fallback?.level||row.depth!==fallback?.depth;
+ });
+ if(!current.opponentDefense&&previous.opponentDefense)patch.opponentDefense=previous.opponentDefense;
+ if(!anyServer(current.opponentServers)&&anyServer(previous.opponentServers))patch.opponentServers=previous.opponentServers;
+ if(!hasServe(current)&&hasServe(previous))patch.servePct=previous.servePct;
+ if(!receptionChanged(current)&&receptionChanged(previous))patch.opponentReceivers=previous.opponentReceivers.map(({name,level,depth})=>({name,level,depth}));
+ const filled=attacker=>attacker?.name?.trim()||attacker?.directions?.length||attacker?.visibleToPlayers||attacker?.tipZone!==8;
+ for(const [key,old] of Object.entries(previous.attackers)){
+  if(!current.attackers[key]||filled(current.attackers[key])||(!old.name.trim()&&!old.directions.length))continue;
+  patch.attackers??={...current.attackers};
+  patch.attackers[key]={name:old.name,directions:old.directions,tipZone:old.tipZone,visibleToPlayers:false};
+ }
+ return Object.keys(patch).length?JSON.parse(JSON.stringify(patch)):null;
+}
