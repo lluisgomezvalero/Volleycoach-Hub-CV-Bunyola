@@ -1,5 +1,5 @@
 import {r as React,j as jsx} from './index-NTH10f-r.js?v=runtime-20261223-match-training-objectives';
-import {attackDistribution} from './attack-distribution-model-20261223.js';
+import {attackDistribution} from './attack-distribution-model-20261223.js?v=runtime-20261223-match-training-objectives';
 
 const percentage = (n,d) => d ? `${(n/d*100).toFixed(1).replace('.',',')} %` : '—';
 
