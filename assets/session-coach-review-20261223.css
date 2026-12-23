@@ -1,0 +1,17 @@
+.pro-coach-review-panel textarea.cvb-coach-observations{
+ resize:none;
+ height:112px;
+ min-height:112px;
+ max-height:112px;
+ overflow-y:auto;
+}
+.cvb-coach-rpe-entry{
+ display:grid;
+ gap:10px;
+ scroll-margin-top:94px;
+}
+.cvb-coach-rpe-label{
+ color:#263344;
+ font-size:14px;
+ font-weight:700;
+}

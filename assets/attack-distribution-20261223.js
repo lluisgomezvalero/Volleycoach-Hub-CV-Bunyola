@@ -1,11 +1,12 @@
-import {r as React,j as jsx} from './index-NTH10f-r.js?v=runtime-20261223-match-training-objectives';
-import {attackDistribution} from './attack-distribution-model-20261223.js?v=runtime-20261223-match-training-objectives';
+import {r as React,j as jsx} from './index-NTH10f-r.js?v=runtime-20261223-coach-rpe-review';
+import {attackDistribution} from './attack-distribution-model-20261223.js?v=runtime-20261223-coach-rpe-review';
 
 const percentage = (n,d) => d ? `${(n/d*100).toFixed(1).replace('.',',')} %` : '—';
 
-export default function AttackDistribution({items}) {
+export default function AttackDistribution({items,staff=false}) {
   const [selected,setSelected] = React.useState('all');
-  const {games,players} = React.useMemo(()=>attackDistribution(items),[items]);
+  const {games,players} = React.useMemo(()=>attackDistribution(staff?items:[]),[items,staff]);
+  if(!staff)return null;
   const game = games.find(entry=>entry.id===selected);
   const rows = [...(game ? game.players : players)].sort((a,b)=>b.attempts-a.attempts || a.name.localeCompare(b.name));
   const total = rows.reduce((sum,row)=>sum+row.attempts,0);
