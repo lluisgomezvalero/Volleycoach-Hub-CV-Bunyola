@@ -1,4 +1,4 @@
-import {coachRpeRecorded} from "./session-coach-review-20261223.js?v=runtime-20261223-coach-rpe-review";
+import {coachRpeRecorded} from "./session-coach-review-20261223.js?v=runtime-20261225-expire-player-rpe-tasks";
 const shortDate=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short'});
 const when=event=>shortDate.format(new Date(event.starts_at));
 export const activeEvent=event=>!/cancel|anulad|eliminad/i.test(event?.status||'');
@@ -39,6 +39,13 @@ export function lastTrainingTasks(events,players,attendance,rpes,endTime,now=Dat
  const {missing,pending}=rollCallTasks(players,attendance.filter(matches),rpes.filter(matches));
  return {event,missing:missing.length,pending:pending.length,...(coachId?{coachMissing:!coachRpeRecorded(rpes,event.id,coachId)}:{})};
 }
+// Only surface missing player responses in the normal response window.
+ // Late submissions/individual exceptions stay available within the session itself.
+export function openPlayerRpeCount(training,closesAt,now=Date.now()){
+ if(!training?.event||!(training.pending>0))return 0;
+ const deadline=closesAt(training.event);
+ return Number.isFinite(deadline)&&now<=deadline?training.pending:0;
+}
 export function hasDraftChanges(draft,publication){
  if(!draft||draft.status!=='draft')return false;
  if(!publication)return true;
@@ -75,7 +82,7 @@ export async function calendarResources(db,event,staff){
   report:!excluded&&(staff||record?.status==='published'),reportReads:staff&&record?.status==='published',
   canImport:staff&&!excluded&&!record&&!reports?.error};
 }
-export function createTeamWorkflows(React,{jsx:h,jsxs:hs},db,Link,HomeRpe,icons){
+export function createTeamWorkflows(React,{jsx:h,jsxs:hs},db,Link,HomeRpe,icons,closesAt){
  function row(label,detail,icon,action){
   const button=typeof action==='function';
   return hs(button?'button':Link,{className:'cvb-task',...(button?{type:'button',onClick:action}:{to:action}),children:[
@@ -85,7 +92,18 @@ export function createTeamWorkflows(React,{jsx:h,jsxs:hs},db,Link,HomeRpe,icons)
   ]});
  }
  function HomeTasks({teamId,staff,playerId,training,match,published,wellness,onWellness}){
-  const [showPlan,setShowPlan]=React.useState(false);
+  const [showPlan,setShowPlan]=React.useState(false),[now,setNow]=React.useState(()=>Date.now());
+  const deadline=staff&&training?.event&&training.pending>0?closesAt(training.event):NaN;
+  React.useEffect(()=>{
+   if(!Number.isFinite(deadline))return;
+   const update=()=>setNow(Date.now());
+   update();
+   if(deadline<Date.now())return;
+   const timer=window.setTimeout(update,Math.max(1,deadline-Date.now()+1));
+   window.addEventListener('focus',update);
+   document.addEventListener('visibilitychange',update);
+   return()=>{window.clearTimeout(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',update);};
+  },[deadline]);
   React.useEffect(()=>{
    let active=true;
    setShowPlan(false);
@@ -96,12 +114,14 @@ export function createTeamWorkflows(React,{jsx:h,jsxs:hs},db,Link,HomeRpe,icons)
   },[teamId,staff,playerId,match,published]);
   if(!teamId||(!staff&&!playerId))return null;
   const session=training?.event;
+  const openPending=staff?openPlayerRpeCount(training,closesAt,now):0;
+  if(staff&&!training?.missing&&!training?.coachMissing&&!openPending&&!(showPlan&&match?.id))return null;
   const rpeRow=event=>row('Registrar RPE',when(event),icons.rpe,eventLink('training',event.id,teamId,'rpe'));
   return hs('section',{className:'cvb-tasks','aria-label':staff?'Por cerrar':'Hoy',children:[
    h('h2',{children:staff?'Por cerrar':'Hoy'}),
    staff&&training?.missing>0?row('Validar asistencia',when(session)+' · '+training.missing+' sin validar',icons.attendance,eventLink('training',session.id,teamId,'attendance')):null,
    staff&&training?.coachMissing?row('Registrar RPE del entrenador',when(session),icons.rpe,eventLink('training',session.id,teamId,'coach-rpe')):null,
-   staff&&training?.pending>0?row('RPE de jugadoras',when(session)+' · '+training.pending+(training.pending===1?' pendiente':' pendientes'),icons.rpe,eventLink('training',session.id,teamId,'rpe')):null,
+   staff&&openPending>0?row('RPE de jugadoras',when(session)+' · '+openPending+(openPending===1?' pendiente':' pendientes'),icons.rpe,eventLink('training',session.id,teamId,'rpe')):null,
    !staff&&wellness?row('Registrar bienestar','',icons.heart,onWellness):null,
    !staff?h(HomeRpe,{playerId,teamId,renderTask:rpeRow}):null,
    showPlan&&match?.id?row(staff?'Revisar borrador del plan':'Leer el plan del partido',when(match)+(match.payload?.opponent?' · '+match.payload.opponent:''),icons.plan,eventLink('game-plan',match.id,teamId)):null

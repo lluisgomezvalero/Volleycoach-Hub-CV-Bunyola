@@ -1,7 +1,7 @@
-import {createTrainingObjectivesUI} from "./match-training-objectives-20261223.js?v=runtime-20261223-coach-rpe-review";
-import {playerMetrics,playerSeries,playerTrend,metricsForPosition,playerMetricValue,playerMetricDetail} from './player-visual-model-20261013.js?v=runtime-20261223-coach-rpe-review';
-import {r as React,j as jsx,s as db,f as ChevronRight} from './index-NTH10f-r.js?v=runtime-20261223-coach-rpe-review';
-import {deriveStats,validateReport,reportExample,resolveNarratives} from './match-report-model-insights-20261012.js?v=runtime-20261223-coach-rpe-review';
+import {createTrainingObjectivesUI} from "./match-training-objectives-20261223.js?v=runtime-20261225-expire-player-rpe-tasks";
+import {playerMetrics,playerSeries,playerTrend,metricsForPosition,playerMetricValue,playerMetricDetail} from './player-visual-model-20261013.js?v=runtime-20261225-expire-player-rpe-tasks';
+import {r as React,j as jsx,s as db,f as ChevronRight} from './index-NTH10f-r.js?v=runtime-20261225-expire-player-rpe-tasks';
+import {deriveStats,validateReport,reportExample,resolveNarratives} from './match-report-model-insights-20261012.js?v=runtime-20261225-expire-player-rpe-tasks';
 const h=(type,props,...children)=>jsx.jsxs(type,{...props,children:children.length===1?children[0]:children});
 const {ReportObjectives}=createTrainingObjectivesUI(React,jsx,db,{arrow:ChevronRight});
 const pct=v=>v==null?'—':`${v.toFixed(1)}%`;

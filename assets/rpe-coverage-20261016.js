@@ -1,4 +1,4 @@
-import {individualMinutes} from './individual-minutes-20261015.js?v=runtime-20261223-coach-rpe-review';
+import {individualMinutes} from './individual-minutes-20261015.js?v=runtime-20261225-expire-player-rpe-tasks';
 const WEEK=7*86400000;
 // Descriptive coverage only. It does not change load, reference or ACWR calculations.
 export function rpeCoverage(events,attendance,rpes,playerId,duration,now=Date.now()){
