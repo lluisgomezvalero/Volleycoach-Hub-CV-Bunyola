@@ -33,9 +33,16 @@ test('every seasonal selector is scoped to the date-controlled class and loads i
  for(const match of css.matchAll(/([^{}]+)\{/g)){
   const selector=match[1].replace(/\/\*[\s\S]*?\*\//g,'').trim();
   if(selector.startsWith('@media'))continue;
-  if(selector)assert.ok(selector.split(',').every(s=>s.trim().startsWith('html.christmas-2026')),selector);
+  if(selector)assert.ok(selector.replace(/:is\([^)]*\)/g,'').split(',').every(s=>s.trim().startsWith('html.christmas-2026')),selector);
  }
  const html=readFileSync('index.html','utf8');
- assert.ok(html.includes('christmas-theme-20261226.css?v=1'));
+ assert.ok(html.includes('christmas-theme-20261226.css?v=2'));
  assert.ok(html.includes('christmas-theme-20261226.js?v=1'));
+});
+
+test('the festive hat is a separate transparent overlay and never replaces the normal crest files',()=>{
+ const css=readFileSync('assets/christmas-theme-20261226.css','utf8');
+ assert.match(css,/html\.christmas-2026 img:is\(/);
+ assert.match(css,/background-image:var\(--cvb-santa-hat\),var\(--cvb-original-crest\)/);
+ for(const name of ['pwa-icon-192.png','club_logo.png','bunyola_logo.png']) assert.ok(css.includes('url("./'+name));
 });
