@@ -1,0 +1,133 @@
+/* Responsive presentation only. Keep the existing navigation and business rules. */
+html {
+  --cvb-ui-line:#e4e6eb;
+  --cvb-ui-radius:15px;
+  --cvb-ui-space:12px;
+}
+.coach-home:not(.player-home-compact) .coach-home-identity {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px 14px;
+  min-height:0;
+  padding:15px 16px;
+  border-radius:18px;
+}
+.coach-home:not(.player-home-compact) .coach-home-season {
+  grid-column:1/-1;
+  justify-self:start;
+  margin:0;
+  padding:3px 8px;
+}
+.coach-home:not(.player-home-compact) .coach-home-club-logo {
+  width:40px;height:40px;flex:none;border-radius:10px;
+}
+.coach-home:not(.player-home-compact) .coach-home-greeting {
+  margin:0;
+  min-width:0;
+  max-width:142px;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+.coach-home:not(.player-home-compact) .coach-home-greeting small {font-size:.59rem;letter-spacing:.04em}
+.coach-home:not(.player-home-compact) .coach-home-greeting strong {font-size:1rem;margin-top:2px}
+.coach-home:not(.player-home-compact) .coach-home-greeting span {margin-top:2px;font-size:.69rem}
+.coach-home:not(.player-home-compact) .coach-home-section-head {margin:1px 0;gap:3px}
+.coach-home:not(.player-home-compact) .coach-card {border-radius:var(--cvb-ui-radius)}
+.coach-home .coach-card-actions>a {min-height:44px}
+.coach-home .coach-load-card {min-width:0}
+.coach-home .coach-load-table-wrap {overflow-x:auto}
+
+/* Training: three complete tabs, no trailing clipped label or oversized buttons. */
+html .pro-training-page .pro-training-toolbar {min-width:0}
+html .pro-training-page .pro-training-tabs {
+  display:flex;
+  gap:4px;
+  width:100%;
+  box-sizing:border-box;
+  overflow:visible;
+}
+html .pro-training-page .pro-training-tabs button {
+  flex:1 1 0;
+  min-width:0;
+  height:auto;
+  min-height:44px;
+  padding:7px 5px;
+  justify-content:center;
+  gap:5px;
+  font-size:.75rem;
+  line-height:1.15;
+  white-space:normal;
+}
+html .pro-training-page .pro-training-tabs button svg {flex:none;width:16px;height:16px}
+html .pro-training-page .pro-new-session {
+  min-height:44px;height:44px;min-width:0;padding:0 12px;flex-shrink:0;
+}
+.pro-training-heading>div {min-width:0}
+.pro-training-heading>div>span {overflow-wrap:anywhere}
+html .pro-training-page .pro-training-list {gap:8px}
+html .pro-training-page .pro-training-session {
+  padding:9px 11px;
+  min-height:72px;
+  grid-template-columns:46px minmax(0,1fr) auto;
+  gap:9px;
+  border-radius:13px;
+}
+html .pro-training-page .pro-training-date {width:44px;height:49px;align-content:center;flex:none}
+html .pro-training-page .pro-training-date small {margin-top:2px}
+html .pro-training-page .pro-training-session-copy>small {line-height:1.4;overflow-wrap:anywhere}
+html .pro-training-page .training-agenda .pro-training-list-head {margin:4px 0 12px;gap:8px}
+html .pro-training-page .training-agenda-week {margin:12px 0}
+html .pro-training-page .training-month select {min-height:44px;padding-block:9px}
+html .pro-training-page .training-agenda-more {margin-bottom:4px}
+.pro-session-page .pro-session-panel {border-radius:var(--cvb-ui-radius)}
+.pro-session-page .pro-session-back {min-height:44px}
+
+/* Larger touch displays: use two columns only when the actual reading area is
+   wide enough. Between 821 and 999px the existing desktop sidebar uses 248px. */
+@media (min-width:700px) and (max-width:820px), (min-width:1000px) {
+  .coach-home:not(.player-home-compact) .coach-home-identity {
+    padding:17px 20px;gap:9px 20px;
+  }
+  .coach-home:not(.player-home-compact) .coach-home-greeting {max-width:220px}
+  .coach-home:not(.player-home-compact) .coach-home-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:12px;
+  }
+  .coach-home:not(.player-home-compact) .coach-home-grid>.coach-load-card {grid-column:1/-1}
+  html .pro-training-page .training-agenda .pro-training-list {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  html .pro-training-page .pro-training-tabs {max-width:520px}
+  html .pro-training-page .pro-training-toolbar {display:flex;flex-wrap:wrap}
+  html .pro-training-page .pro-training-toolbar>select {width:auto;max-width:100%;margin:0}
+  html .pro-training-page .pro-training-feature .pro-training-session {min-height:82px}
+  html .wellness-coach-page {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:12px;
+  }
+  html .wellness-coach-page>* {grid-column:1/-1;min-width:0}
+  html .wellness-coach-page>#weekly-team-wellness-host,
+  html .wellness-coach-page:has(>#weekly-team-wellness-host:not(:empty))>.wellness-attention-card {grid-column:auto}
+  html .wellness-coach-page>#weekly-team-wellness-host:empty {display:none}
+  html .wellness-coach-page .wellness-recent-sessions .wellness-session-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+    overflow:visible;
+  }
+  html .wellness-coach-page .wellness-recent-sessions .wellness-session-grid>article {min-width:0;width:auto}
+  html .stats-shell .stats-match-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+  html .stats-shell .stats-match-row {min-width:0}
+  html .stats-shell .stats-match-row:has(>.stats-match-expanded),
+  html .stats-shell .stats-match-list>.stats-empty-state {grid-column:1/-1}
+}
+@media (max-width:370px) {
+  .coach-home:not(.player-home-compact) .coach-home-identity {padding:12px;gap:7px 9px}
+  .coach-home:not(.player-home-compact) .coach-home-greeting {max-width:103px}
+  .coach-home:not(.player-home-compact) .coach-home-club-copy h1 {font-size:1rem}
+  html .pro-training-page .pro-training-tabs button {font-size:.68rem;gap:3px;padding-inline:3px}
+  html .pro-training-page .pro-training-tabs button svg {width:14px;height:14px}
+}

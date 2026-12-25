@@ -1,4 +1,4 @@
-import {coachRpeRecorded} from "./session-coach-review-20261223.js?v=runtime-20261225-expire-player-rpe-tasks";
+import {coachRpeRecorded} from "./session-coach-review-20261223.js?v=runtime-20261225-responsive-ux";
 const shortDate=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short'});
 const when=event=>shortDate.format(new Date(event.starts_at));
 export const activeEvent=event=>!/cancel|anulad|eliminad/i.test(event?.status||'');

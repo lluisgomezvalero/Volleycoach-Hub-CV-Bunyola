@@ -1,4 +1,4 @@
-import {activeEvent,eventLink,matchTypes} from './team-workflows-20261222.js?v=runtime-20261225-expire-player-rpe-tasks';
+import {activeEvent,eventLink,matchTypes} from './team-workflows-20261222.js?v=runtime-20261225-responsive-ux';
 
 const field='match_training_objectives',limit=3,maxLength=300;
 const dateFormat=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
