@@ -62,3 +62,25 @@ test('team comments survive normalization and save/load, retain line breaks and 
  assert.ok(!nodes(components.TacticsView({plan:load({playerComments:'  '})})).some(n=>n.props?.className==='gp-player-comments'));
  let changed=plan;const editor=components.CommentsEditor({plan,onChange:change=>change(changed)});const input=nodes(editor).find(n=>n.type==='textarea');input.props.onChange({target:{value:'Nuevo mensaje'}});assert.equal(changed.playerComments,'Nuevo mensaje');
 });
+test('starting courts choose and clear the setter independently in both phases',()=>{
+ const c=fixture(),plan=normalizeTactics(),onChange=change=>change(plan);
+ const tap=label=>nodes(c.OpeningRotationEditor({plan,onChange})).find(n=>n.props['aria-label']===label).props.onClick();
+ tap('En saque · R4');tap('En recepción · R6');
+ assert.equal(plan.openingServeRotation,'R4');assert.equal(plan.openingReceiveRotation,'R6');
+ const view=c.TacticsView({plan});
+ assert.equal(nodes(view).filter(n=>n.props.className==='is-setter').length,2);
+ assert.equal(nodes(view).filter(n=>n.type==='button').length,0);
+ tap('En saque · R4');assert.equal(plan.openingServeRotation,'');assert.equal(plan.openingReceiveRotation,'R6');
+});
+test('target maps preserve receiving orientation and do not expose hidden serve targets',()=>{
+ const c=fixture(),plan=normalizeTactics({serveByRotation:{R2:5,R3:1,R4:8}});
+ const maps=()=>nodes(c.TacticsView({plan})).filter(n=>n.props.className==='gp-mini-floor');
+ assert.deepEqual(maps().map(m=>m.props.children.findIndex(x=>x.props.className==='hit')),[-1,6,8,4,-1,-1]);
+ plan.hideServeObjectives=true;assert.equal(maps().length,0);
+});
+test('server target can be cleared or changed without modifying a different server',()=>{
+ const c=fixture(),plan=normalizeTactics({opponentServers:[{dorsal:2,zone:4},{dorsal:6,zone:1}]});
+ const tap=z=>nodes(c.ServersEditor({plan,onChange:change=>change(plan)})).find(n=>n.props['aria-label']==='Zona '+z).props.onClick();
+ tap(4);assert.equal(plan.opponentServers[0].zone,null);tap(9);
+ assert.deepEqual(plan.opponentServers.map(s=>s.zone),[9,1]);
+});

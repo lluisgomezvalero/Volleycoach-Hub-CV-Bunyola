@@ -15,7 +15,29 @@ export function createTacticsComponents(React,jsx,Court){
  const h=(tag,props,...children)=>jsx.jsx(tag,children.length?{...props,children:children.length===1?children[0]:children}:(props||{}));
  const field=(label,control)=>h('label',{className:'gp-field'},h('span',null,label),control);
  const option=(value,label)=>h('option',{value,key:value},label);
- const zoneSelect=(value,onChange,label)=>h('select',{value:value??'',onChange:event=>onChange(event.target.value?Number(event.target.value):null),'aria-label':label},option('','Sin definir'),...zones.map(z=>option(z,`Zona ${z}`)));
+ // Half-court seen from the receiving side, with the net at the top.
+ function miniCourt(zone){
+  return h('span',{className:'gp-mini-floor','aria-hidden':'true'},
+   ...[4,3,2,7,8,9,5,6,1].map(z=>h('span',{key:z,className:z===zone?'hit':''},z===zone?z:null)));
+ }
+ function opening(plan,onChange){
+  function side(label,key){
+   const rotation=plan[key];
+   if(!rotation&&!onChange)return null;
+   return h('div',{className:'gp-start-side'},
+    h('div',{className:'gp-start-caption'},h('strong',null,label),h('b',null,rotation||'—')),
+    h('div',{className:'gp-start-floor',role:onChange?'group':'img','aria-label':label+(rotation?' · Colocadora en zona '+rotation.slice(1):' · Sin definir')},
+     ...[4,3,2,5,6,1].map(z=>{
+      const value='R'+z,selected=value===rotation;
+      const props={key:value,className:selected?'is-setter':''};
+      if(onChange)Object.assign(props,{type:'button','aria-label':label+' · '+value,'aria-pressed':selected,
+       onClick:()=>onChange(p=>{p[key]=p[key]===value?'':value})});
+      return h(onChange?'button':'span',props,h('b',null,selected?'C':z));
+     })));
+  }
+  return section('Rotaciones de salida',onChange?'Toca la posición inicial de la colocadora (C).':'C · Colocadora',
+   h('div',{className:'gp-start-grid'+(onChange?' editable':'')},side('En saque','openingServeRotation'),side('En recepción','openingReceiveRotation')));
+ }
  const section=(title,description,...body)=>h('section',{className:'gp-editor-section gp-tactics-section'},h('div',{className:'gp-section-title'},h('div',null,h('h2',null,title),description?h('p',null,description):null)),...body);
  const foldSection=(title,status,...body)=>h('details',{className:'gp-editor-section gp-tactics-section gp-fold-section',open:true},
   h('summary',{className:'gp-section-title gp-fold-summary'},h('div',null,h('h2',null,title),h('p',null,status))),...body);
@@ -23,15 +45,7 @@ export function createTacticsComponents(React,jsx,Court){
   return section('Comentarios para las jugadoras','Visible para el equipo al publicar el plan.',
    field('Mensaje al equipo',h('textarea',{rows:4,value:plan.playerComments,maxLength:4000,placeholder:'Qué queremos priorizar, recordatorios o indicaciones para este partido…',onChange:event=>onChange(p=>{p.playerComments=event.target.value})})));
  }
- function OpeningRotationEditor({plan,onChange}){
-  const rotationField=(label,key)=>field(label,h('select',{
-   value:plan[key],onChange:event=>{const value=event.target.value;onChange(p=>{p[key]=value});}
-  },option('','Sin definir'),...ROTATIONS.map(rotation=>option(rotation,rotation))));
-  return section('Rotaciones de salida','Elige nuestra rotación inicial según cómo empiece el set.',
-   h('div',{className:'gp-server-fields'},
-    rotationField('En saque','openingServeRotation'),
-    rotationField('En recepción','openingReceiveRotation')));
- }
+ function OpeningRotationEditor({plan,onChange}){return opening(plan,onChange)}
  function DefenseEditor({plan,onChange}){
   return foldSection('Defensa rival',DEFENSES[plan.opponentDefense]||'Sin definir',
    h('div',{className:'gp-defense-options',role:'group','aria-label':'Tipo de defensa'},
@@ -79,7 +93,11 @@ export function createTacticsComponents(React,jsx,Court){
        field('Nombre',h('input',{value:s.name,placeholder:'Nombre rival',onChange:event=>update(index,'name',event.target.value)})),
        field('Dorsal',h('input',{value:s.dorsal,inputMode:'numeric',placeholder:'Ej. 8',onChange:event=>update(index,'dorsal',event.target.value)})),
        field('Tipo de saque',h('select',{value:s.type,onChange:event=>update(index,'type',event.target.value)},option('','Sin definir'),...Object.entries(SERVES).map(([v,l])=>option(v,l)))),
-       field('Zona habitual de destino',zoneSelect(s.zone,v=>update(index,'zone',v),`Zona de saque de ${s.name||s.dorsal||index+1}`))),
+       h('div',{className:'gp-server-target'},
+        h('strong',null,s.zone?'Destino · Z'+s.zone:'Zona de destino'),
+        h('div',{className:'gp-target-keys',role:'group','aria-label':'Zona de saque de '+(s.name||s.dorsal||index+1)},
+         ...[4,3,2,7,8,9,5,6,1].map(z=>h('button',{key:z,type:'button','aria-pressed':s.zone===z,'aria-label':'Zona '+z,
+          onClick:()=>update(index,'zone',s.zone===z?null:z)},z))))),
       field('Indicaciones',h('textarea',{rows:2,value:s.notes,placeholder:'Ej. Corto a Z2 o profundo entre 5 y 6',onChange:event=>update(index,'notes',event.target.value)})),
       h('button',{type:'button',className:'gp-server-remove',
        onClick:()=>{onChange(p=>{p.opponentServers.splice(index,1)});setOpenIndex(current=>current===index?null:current>index?current-1:current)},
@@ -92,11 +110,12 @@ export function createTacticsComponents(React,jsx,Court){
  }
  function TacticsView({plan}){const p=normalizeTactics(plan),servers=p.opponentServers.filter(s=>(s.name.trim()||s.dorsal.trim())&&(s.type||s.zone||s.notes.trim()));return h(React.Fragment,null,
  p.playerComments.trim()?section('Comentarios para las jugadoras','',h('p',{className:'gp-player-comments',style:{whiteSpace:'pre-wrap',overflowWrap:'anywhere',lineHeight:1.6,margin:0}},p.playerComments)):null,
- p.openingServeRotation||p.openingReceiveRotation?section('Rotaciones de salida','',
-  h('div',{className:'gp-server-fields'},
-   p.openingServeRotation?h('span',null,'En saque · ',h('strong',null,p.openingServeRotation)):null,
-   p.openingReceiveRotation?h('span',null,'En recepción · ',h('strong',null,p.openingReceiveRotation)):null)):null,
- p.opponentDefense?section('Defensa rival','',h('strong',{className:'gp-defense-value'},DEFENSES[p.opponentDefense])):null,!plan.hideServeObjectives&&ROTATIONS.some(r=>p.serveByRotation[r])?section('Nuestro saque por rotación rival','La rotación indicada corresponde al rival.',h('div',{className:'gp-rotation-summary'},...ROTATIONS.map(r=>h('span',{key:r},h('b',null,r),p.serveByRotation[r]?`Zona ${p.serveByRotation[r]}`:'Sin definir')))):null,servers.length?section('Saque rival por jugadora','',h('div',{className:'gp-server-list'},...servers.map((s,index)=>h('article',{className:'gp-server-card',key:index},h('strong',null,[s.dorsal?`#${s.dorsal}`:'',s.name].filter(Boolean).join(' · ')),s.type||s.zone?h('p',null,[SERVES[s.type],s.zone?`Destino habitual: Z${s.zone}`:''].filter(Boolean).join(' · ')):null,s.notes.trim()?h('p',{className:'gp-server-notes'},s.notes):null)))):null);}
+ p.openingServeRotation||p.openingReceiveRotation?opening(p):null,
+ p.opponentDefense?section('Defensa rival','',h('strong',{className:'gp-defense-value'},DEFENSES[p.opponentDefense])):null,!plan.hideServeObjectives&&ROTATIONS.some(r=>p.serveByRotation[r])?section('Nuestro saque por rotación rival','Vista desde la recepción rival · red arriba',
+  h('div',{className:'gp-target-atlas'},...ROTATIONS.map(r=>{
+   const zone=p.serveByRotation[r];
+   return h('div',{key:r,className:'gp-atlas-item'+(zone?'':' blank')},h('b',null,r),miniCourt(zone),h('strong',null,zone?'Zona '+zone:'Sin definir'));
+  }))):null,servers.length?section('Saque rival por jugadora','',h('div',{className:'gp-server-list'},...servers.map((s,index)=>h('article',{className:'gp-server-card gp-read-server',key:index},s.zone?miniCourt(s.zone):null,h('strong',null,[s.dorsal?`#${s.dorsal}`:'',s.name].filter(Boolean).join(' · ')),s.type||s.zone?h('p',null,[SERVES[s.type],s.zone?`Destino habitual: Z${s.zone}`:''].filter(Boolean).join(' · ')):null,s.notes.trim()?h('p',{className:'gp-server-notes'},s.notes):null)))):null);}
  return {CommentsEditor,OpeningRotationEditor,DefenseEditor,RotationEditor,ServersEditor,TacticsView};
 }
 
