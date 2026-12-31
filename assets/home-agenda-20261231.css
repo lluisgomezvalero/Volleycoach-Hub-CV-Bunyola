@@ -1,0 +1,46 @@
+html .coach-home {gap:12px}
+html .coach-home .cvb-tasks {margin:0}
+html .coach-home .coach-home-grid {gap:12px;align-items:start}
+html .coach-home .coach-home-grid>.coach-card {min-width:0;min-height:0;padding:15px;box-shadow:0 3px 12px #17234008}
+html .coach-home .coach-mini-stats {display:flex;flex-wrap:wrap;gap:6px}
+html .coach-home .coach-mini-stats>span {flex:1 0 auto;padding:6px 9px}
+html .coach-home .coach-card-dark .coach-event-meta {margin:10px 0;gap:5px}
+html .coach-home .coach-card-dark .coach-event-meta span:first-child {font-size:1rem;font-weight:700;color:white}
+html .coach-home .coach-card-kicker {font-size:.72rem}
+html .coach-home .coach-card-actions {margin-top:12px}
+html .coach-home .coach-card-actions>a {padding:9px 5px}
+html .coach-home .coach-card-skeleton {grid-column:1/-1}
+html .coach-home .coach-load-head {display:flex;align-items:center;justify-content:space-between;margin:0;cursor:pointer;min-height:44px}
+html .coach-home .coach-load-head::-webkit-details-marker {display:none}
+html .coach-home .coach-load-head:after {content:"";width:8px;height:8px;border:solid #906219;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 8px 4px}
+html .coach-home details[open] .coach-load-head:after {transform:rotate(225deg)}
+html .coach-home .coach-load-head .coach-card-kicker {display:none}
+html .coach-home .coach-load-table-wrap {margin-top:10px}
+.home-after-match,.home-score {display:flex;gap:10px;align-items:center;justify-content:space-between;color:#19283b;font-size:.86rem}
+.home-after-match {padding:14px;border:1px solid #e8dfcb;background:#fffdf6;border-radius:15px;text-decoration:none}
+.home-after-match span {flex:1;overflow-wrap:anywhere}
+.home-after-match strong,.home-after-match svg {color:#885600}
+.home-score {margin-top:10px;padding-top:10px;border-top:1px solid #eceef1}
+.home-score strong {white-space:nowrap}
+@media(min-width:700px){
+ html .coach-home .coach-home-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html .coach-home .coach-home-grid>:is(.coach-load-card,.player-week-card,:only-child){grid-column:1/-1}
+}
+.home-week-summary {display:flex;align-items:center;gap:8px;font-size:.81rem;padding:13px;border-radius:14px;background:white;border:1px solid #e6e8ed;text-decoration:none;color:#243347}
+.home-week-summary span {margin-left:auto;color:#536378}
+.home-week-summary svg {color:#915c08;flex:none}
+html .coach-home .coach-match-card[data-today=true] {border:1px solid #e2b453;background:linear-gradient(145deg,#fff9e9,white 65%)}
+html .coach-home .coach-match-card .coach-inline-link {display:flex;justify-content:center;align-items:center;min-height:44px;background:#fff5da;border-radius:12px;color:#764605;margin-top:12px}
+html .coach-home .coach-match-card[data-today=true] .coach-inline-link {background:linear-gradient(105deg,#ffbe24,#efa009);color:#281d0b}
+html .coach-home .coach-mini-stats>span {font-size:.72rem}
+html .coach-home .coach-card-dark .coach-event-meta {flex-direction:column;align-items:flex-start}
+html .coach-home .coach-card-dark .coach-event-meta span:last-child:not(:first-child) {font-size:.77rem}
+html .coach-home .coach-card-dark .coach-mini-stats-player {display:block}
+html .coach-home .coach-card-dark .coach-mini-stats-player>span {display:inline-flex}
+@media(max-width:699px){
+ html .coach-home:not(.player-home-compact) .coach-home-grid:has(>.coach-card-dark[data-today=true]):not(:has(>.coach-match-card[data-today=true]))>.coach-card-dark {order:-2}
+ html .coach-home:not(.player-home-compact) .coach-home-grid:has(>.coach-card-dark[data-today=true]):not(:has(>.coach-match-card[data-today=true]))>.coach-wellness-card {order:-1}
+}
+@media(min-width:700px){
+ html .coach-home .coach-home-grid>.coach-wellness-card:nth-child(odd):has(+.coach-load-card) {grid-column:1/-1}
+}

@@ -55,8 +55,16 @@ export function hasDraftChanges(draft,publication){
 export async function upcomingHomeEvents(db,teamId,now){
  const query=types=>db.from('events').select('id,team_id,event_type,title,starts_at,ends_at,location,status,payload')
   .eq('team_id',teamId).in('event_type',types).gte('starts_at',now).order('starts_at',{ascending:true}).limit(12);
- const [training,match]=await Promise.all([query(['training']),query(matchTypes)]);
- return {error:training.error||match.error,data:[training,match].map(r=>r.data?.find(activeEvent)).filter(Boolean)};
+ const recent=db.from('events').select('id,team_id,event_type,title,starts_at,ends_at,location,status,payload')
+  .eq('team_id',teamId).in('event_type',['training',...matchTypes]).lt('starts_at',now)
+  .gte('starts_at',new Date(Date.parse(now)-86400000).toISOString()).order('starts_at',{ascending:false}).limit(12);
+ const [training,match,started]=await Promise.all([query(['training']),query(matchTypes),recent]);
+ const live=(started.data||[]).filter(event=>{
+  const end=Date.parse(event.ends_at);
+  const duration=Number(event.payload?.duration);
+  return activeEvent(event)&&(Number.isFinite(end)?end:Date.parse(event.starts_at)+(duration>0?duration:90)*60000)>Date.parse(now);
+ });
+ return {error:training.error||match.error,data:[training,match].map((r,index)=>live.find(event=>index?matchTypes.includes(event.event_type):event.event_type==='training')||r.data?.find(activeEvent)).filter(Boolean)};
 }
 export async function planTask(db,teamId,match,published,staff,playerId){
  if(!match?.id||match.team_id!==teamId||!activeEvent(match))return false;
