@@ -1,0 +1,27 @@
+.sidebar,.mobile-drawer{overflow-y:auto;overscroll-behavior:contain}
+.sidebar>* , .mobile-drawer>*{flex-shrink:0}
+.cvb-appearance{margin:12px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:6px;color:#334155;font-size:13px;font-weight:650;padding:0 3px}
+.cvb-appearance select{min-height:44px;min-width:0;padding:7px 5px 7px 10px;border-radius:12px;border:1px solid #e6decb;background:#fffbef;color:#754800;font:inherit;cursor:pointer}
+.cvb-appearance select:focus-visible{outline:3px solid #dfa027;outline-offset:2px}
+@media screen{
+ html[data-appearance=dark]{color-scheme:dark;--cvb-ink:#f1f5fb;--cvb-slate:#c6d1de;--cvb-soft:#392e1b;--cvb-line:#3a4659;--cvb-gold-dark:#ffd071;--app-gold-soft:#392e1b;--app-border:#364457;background:#0b1321;color:#eef3fa}
+ html[data-appearance=dark] :is(body,#root,.app-shell,.content){background:#0b1321;color:#eef3fa}
+ html[data-appearance=dark] :is(.mobile-header,.sidebar,.mobile-drawer,.bottom-nav){background:#121f32;border-color:#2b3b50}
+ html[data-appearance=dark] .cvb-appearance{color:#e5edf8}
+ html[data-appearance=dark] .cvb-appearance select{background:#263449;border-color:#40516a;color:#ffce70}
+ html[data-appearance=dark] .nav-link.active{background:#41321b;color:#ffcb60}
+ html[data-appearance=dark] .brand .brand-mark,html[data-appearance=dark] .boot-screen .brand-mark{background-color:#fff!important}
+ html[data-appearance=dark] :is(.coach-home-club-logo,.current-login-logo,.coach-match-logo){background-color:white}
+ html[data-appearance=dark] :is(.coach-action-primary,.gp-action-primary,.pro-new-session,.sh-save,.wellness-primary-button,.primary-button,.coach-countdown){color:#241b09}
+ html[data-appearance=dark] .coach-card-dark{background:linear-gradient(125deg,#203854,#1b304a);border-color:#3a526c}
+ html[data-appearance=dark] .coach-home-identity{background:radial-gradient(circle at 87% 15%,#f6bb2820,transparent 35%),linear-gradient(125deg,#152941,#203953);border-color:#354962}
+ html[data-appearance=dark] .coach-match-card[data-today=true] .coach-inline-link{color:#261b05}
+ html[data-appearance=dark] .coach-home{--home-line:#314056}
+ html[data-appearance=dark] .sh-panel{--ink:#eef3fa;--gold:#ffce70}
+ html[data-appearance=dark] :is(input,textarea)::placeholder{color:#9eafc4;opacity:1}
+ html[data-appearance=dark] :focus-visible{outline-color:#fed171}
+}
+@media screen{
+ html[data-appearance=dark] .japo-page{--japo-ink:#eef3fa;--japo-muted:#cbd6e5}
+ html[data-appearance=dark] .current-login-shell{background:linear-gradient(#0b1321a8,#0b1321db),var(--current-login-background,none) center/cover,#0b1321}
+}
