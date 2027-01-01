@@ -1,0 +1,43 @@
+html.new-year-2027.christmas-2026 .coach-home .coach-home-identity {
+  background:
+    radial-gradient(circle at 79% 0%,#eeb95630,transparent 42%),
+    radial-gradient(circle at 12% 72%,#60afd329,transparent 48%),
+    linear-gradient(120deg,#0d1931,#1b3150);
+  border-color:#ad8749;
+}
+html.new-year-2027.christmas-2026 .coach-home .coach-home-identity::before {
+  content:"✦  ¡Feliz 2027!  ✦";
+  color:#ffdc87;
+  font-size:clamp(.72rem,3.2vw,1rem);
+  letter-spacing:.02em;
+}
+html.new-year-2027 .coach-home .coach-home-identity::after {
+  background:repeating-conic-gradient(from 6deg,#ffdc87a6 0deg 1deg,transparent 1deg 15deg);
+  mask-image:radial-gradient(circle,transparent 17%,#000 19%,transparent 42%);
+  border:0;
+  box-shadow:none;
+  width:145px;height:145px;right:-12px;bottom:-37px;
+  opacity:.65;
+}
+html[data-appearance=dark] img[data-cutout] {
+  content:var(--club-cutout);
+  background-color:transparent!important;
+  border-color:transparent;
+  filter:drop-shadow(0 0 1px #fff9);
+}
+html[data-appearance=dark].christmas-2026 img[data-cutout]:is([src*="/pwa-icon-192.png"],[src*="/club_logo.png"],[src*="/bunyola_logo.png"]){
+  content:url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+  --cvb-original-crest:var(--club-cutout);
+  background-image:var(--cvb-santa-hat),var(--club-cutout);
+  background-repeat:no-repeat;
+  background-origin:content-box;
+  background-clip:content-box;
+  background-size:20% 13.333%,contain;
+  background-position:48% 32%,center;
+}
+html[data-appearance=dark] :is(.competition-team-logo,.competition-summary-logo,.gp-match-menu-logo,.gp-match-picker-logo,.calendar-match-logo,.coach-match-logo,.coach-team-mark>span,.avatar-button):has(img[data-cutout]),
+html[data-appearance=dark] .brand .brand-mark,html[data-appearance=dark] .boot-screen .brand-mark{
+  background:transparent!important;
+  border-color:transparent;
+}
+html[data-appearance=dark] :is(.brand,.boot-screen) .brand-mark{color:#ffcb60}
